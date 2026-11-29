@@ -4,8 +4,9 @@
 - [x] Extract Simple English Wikipedia dump (newest revision 2026-11-02) → 257,958 articles
 - [x] Train 8,192-token BPE tokenizer on SEW text
 - [x] Build 150k tool-use conversations from SEW articles
-- [ ] Pretrain 13.8M-param model on SEW text (~77M tokens, 3h on 4 CPU cores)
-- [ ] Tool-use fine-tuning (~1h, 80% conversations / 20% pretraining text)
+- [ ] Pretrain 13.8M-param model on SEW text (~77M tokens). **Runs on the owner's local GPU**
+      (the cloud CPU run was stopped at step 1925, val loss 3.37)
+- [ ] Tool-use fine-tuning (80% conversations / 20% pretraining text), also on the local GPU
 
 ## 1b. Failure handling (added to the fine-tuning data)
 - [x] Tool errors (4%): result is `Error: <name>` → "I could not reach Simple English Wikipedia, ..."
