@@ -7,8 +7,22 @@
 - [ ] Pretrain 13.8M-param model on SEW text (~77M tokens, 3h on 4 CPU cores)
 - [ ] Tool-use fine-tuning (~1h, 80% conversations / 20% pretraining text)
 
+## 1b. Failure handling (added to the fine-tuning data)
+- [x] Tool errors (4%): result is `Error: <name>` → "I could not reach Simple English Wikipedia, ..."
+- [x] Search misses (5%): results contain no article about the subject → `read:` the title → answer
+- [x] No such article (4%): unrelated results and read fallback → "I could not find an article ..."
+- [x] Nonsense queries (2%): "No results." → "I could not find an article ..."
+- Relevance rule the model is taught: a result is about the subject if its title, without a
+  `(...)` qualifier, equals the subject (ignoring case)
+
+## 1c. GPU support
+- [x] `--device auto|cuda|mps|cpu` in train, chat, evaluate and the HF `agent.py`
+- [x] bf16 autocast on CUDA when supported, TF32, fused AdamW, optional `--compile` (CUDA)
+- [ ] Not yet run on a real GPU (none in this environment)
+
 ## 2. Evaluation
 - [ ] Offline: questions about random dump articles, answered via the dump tool
+- [ ] Offline failure scenarios: search misses, nonexistent subjects, tool errors
 - [ ] Live: questions about articles created on simple.wikipedia.org **after** the dump,
       answered via the live API (shows the tool supplies information the model never saw)
 - [ ] Record results in the README and the model card

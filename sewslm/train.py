@@ -16,6 +16,7 @@ import time
 import numpy as np
 import torch
 
+from .device import autocast, pick_device, setup
 from .model import GPT, GPTConfig
 from .tokenizer import load as load_tok
 
@@ -39,7 +40,9 @@ def get_args():
     p.add_argument("--max_minutes", type=float, default=0, help="stop early (schedule is time-based if set)")
     p.add_argument("--eval_every", type=int, default=250)
     p.add_argument("--sft_text_frac", type=float, default=0.2)
-    p.add_argument("--threads", type=int, default=os.cpu_count())
+    p.add_argument("--threads", type=int, default=os.cpu_count(), help="CPU threads (CPU only)")
+    p.add_argument("--device", default="auto", help="auto (cuda > mps > cpu), cuda, cuda:1, mps, cpu")
+    p.add_argument("--compile", type=int, default=0, help="torch.compile the model (CUDA only)")
     p.add_argument("--bf16", type=int, default=1)
     p.add_argument("--seed", type=int, default=0)
     return p.parse_args()
@@ -98,7 +101,9 @@ class SFTData:
 
 def main():
     a = get_args()
-    torch.set_num_threads(a.threads)
+    device = pick_device(a.device)
+    setup(device, a.threads)
+    print(f"device: {device}")
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     tok = load_tok(os.path.join(a.data, "tokenizer.json"))
@@ -113,6 +118,8 @@ def main():
                         d_model=a.d_model, ctx_len=a.ctx_len)
         model = GPT(cfg)
     print(f"params: {model.num_params() / 1e6:.2f}M  config: {cfg}")
+    model.to(device)
+    fwd = torch.compile(model) if a.compile and device.type == "cuda" else model
 
     text_train = TextData(os.path.join(a.data, "train.bin"), cfg.ctx_len)
     text_val = TextData(os.path.join(a.data, "val.bin"), cfg.ctx_len)
@@ -128,7 +135,7 @@ def main():
     no_decay = [p for n, p in model.named_parameters() if p.dim() < 2]
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.1},
                              {"params": no_decay, "weight_decay": 0.0}],
-                            lr=a.lr, betas=(0.9, 0.95), fused=False)
+                            lr=a.lr, betas=(0.9, 0.95), fused=device.type == "cuda")
 
     def lr_at(progress, step):
         if step < a.warmup:
@@ -136,12 +143,15 @@ def main():
         cos = 0.5 * (1 + math.cos(math.pi * min(1.0, progress)))
         return a.lr * (a.min_lr_frac + (1 - a.min_lr_frac) * cos)
 
+    def to_dev(b):
+        return tuple(t.to(device, non_blocking=True) for t in b)
+
     def get_batch(train=True):
         if sft is None:
-            return (text_train if train else text_val).batch(a.batch, rng)
+            return to_dev((text_train if train else text_val).batch(a.batch, rng))
         if train and rng.random() < a.sft_text_frac:
-            return text_train.batch(a.batch, rng)
-        return (sft if train else sft_val).batch(a.batch, rng)
+            return to_dev(text_train.batch(a.batch, rng))
+        return to_dev((sft if train else sft_val).batch(a.batch, rng))
 
     @torch.no_grad()
     def evaluate(n=8):
@@ -151,9 +161,9 @@ def main():
         for k, src in sources.items():
             ls = []
             for _ in range(n):
-                x, y, m = src.batch(a.batch, rng)
-                with torch.autocast("cpu", dtype=torch.bfloat16, enabled=bool(a.bf16)):
-                    _, loss = model(x, y, m)
+                x, y, m = to_dev(src.batch(a.batch, rng))
+                with autocast(device, bool(a.bf16)):
+                    _, loss = fwd(x, y, m)
                 ls.append(loss.item())
             out[k] = sum(ls) / len(ls)
         model.train()
@@ -161,7 +171,7 @@ def main():
 
     def save(step, metrics):
         os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-        torch.save({"model": model.state_dict(), "config": cfg.to_dict(), "step": step,
+        torch.save({"model": {k: v.detach().cpu() for k, v in model.state_dict().items()}, "config": cfg.to_dict(), "step": step,
                     "stage": a.stage, "metrics": metrics}, a.out + ".tmp")
         os.replace(a.out + ".tmp", a.out)
 
@@ -180,8 +190,8 @@ def main():
         tot = 0.0
         for _ in range(a.accum):
             x, y, m = get_batch()
-            with torch.autocast("cpu", dtype=torch.bfloat16, enabled=bool(a.bf16)):
-                _, loss = model(x, y, m)
+            with autocast(device, bool(a.bf16)):
+                _, loss = fwd(x, y, m)
             (loss / a.accum).backward()
             tot += loss.item() / a.accum
             tokens += x.numel()

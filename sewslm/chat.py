@@ -11,6 +11,7 @@ import torch
 
 from .chat_format import (ASSISTANT, CALL, END, END_CALL, END_OF_TEXT, END_RESULT, RESULT,
                           USER, parse_call)
+from .device import autocast, pick_device
 from .model import GPT, GPTConfig
 from .tokenizer import load as load_tok
 from .tools import LocalWiki, WikipediaAPI, run_tool
@@ -18,11 +19,12 @@ from .tools import LocalWiki, WikipediaAPI, run_tool
 
 class Agent:
     def __init__(self, ckpt, tokenizer="data/tokenizer.json", backend=None, temperature=0.0,
-                 top_k=20, max_new=200, max_calls=3, verbose=True):
+                 top_k=20, max_new=200, max_calls=3, verbose=True, device="auto"):
         ck = torch.load(ckpt, map_location="cpu")
+        self.device = pick_device(device)
         self.model = GPT(GPTConfig(**ck["config"]))
         self.model.load_state_dict(ck["model"])
-        self.model.eval()
+        self.model.to(self.device).eval()
         self.tok = load_tok(tokenizer)
         self.backend = backend or WikipediaAPI()
         self.t, self.k, self.max_new, self.max_calls = temperature, top_k, max_new, max_calls
@@ -32,13 +34,17 @@ class Agent:
     def _enc(self, s):
         return self.tok.encode(s).ids
 
+    def _fwd(self, toks, caches):
+        with autocast(self.device, bf16=self.device.type == "cuda"):
+            return self.model(torch.tensor([toks], device=self.device), kv_caches=caches)
+
     @torch.no_grad()
     def _generate(self, ids, stop_ids):
         """Generate until a stop token. Returns (new_ids, stop_id)."""
         ctx = self.model.cfg.ctx_len
         caches = [{} for _ in self.model.blocks]
         window = ids[-ctx:]
-        logits, _ = self.model(torch.tensor([window]), kv_caches=caches)
+        logits, _ = self._fwd(window, caches)
         pos = len(window)
         out = []
         for _ in range(self.max_new):
@@ -55,10 +61,10 @@ class Agent:
             if pos >= ctx * 2 - 1:  # rope cache limit: re-encode the recent window
                 window = (ids + out)[-ctx:]
                 caches = [{} for _ in self.model.blocks]
-                logits, _ = self.model(torch.tensor([window]), kv_caches=caches)
+                logits, _ = self._fwd(window, caches)
                 pos = len(window)
             else:
-                logits, _ = self.model(torch.tensor([[nxt]]), kv_caches=caches)
+                logits, _ = self._fwd([nxt], caches)
         return out, None
 
     def ask(self, question, history_ids=None):
@@ -94,9 +100,10 @@ def main():
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("-q", "--question", default=None)
     p.add_argument("--show-results", action="store_true")
+    p.add_argument("--device", default="auto", help="auto (cuda > mps > cpu), cuda, mps, cpu")
     a = p.parse_args()
     backend = LocalWiki(a.offline) if a.offline else WikipediaAPI()
-    agent = Agent(a.ckpt, a.tokenizer, backend, temperature=a.temperature)
+    agent = Agent(a.ckpt, a.tokenizer, backend, temperature=a.temperature, device=a.device)
 
     def one(q, hist=None):
         ans, trace, ids = agent.ask(q, hist)

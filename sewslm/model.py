@@ -69,7 +69,7 @@ class Attention(nn.Module):
             if causal:
                 # mask for new tokens attending to cache + themselves
                 L = k.shape[2]
-                mask = torch.ones(T, L, dtype=torch.bool).tril(diagonal=L - T)
+                mask = torch.ones(T, L, dtype=torch.bool, device=q.device).tril(diagonal=L - T)
                 y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
             else:
                 y = F.scaled_dot_product_attention(q, k, v)

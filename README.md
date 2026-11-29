@@ -35,6 +35,10 @@ only on the model's own tokens (tool calls and answers). The model therefore
 learns to *look up and answer from the result*, not to recall from memory, which
 is what lets it use information newer than its training data.
 
+About 15% of the conversations teach failure handling: when search misses the article the
+model reads it by exact title; when no article matches it says it could not find one; when a
+tool call fails it says it could not reach Simple English Wikipedia.
+
 ## Tools
 
 | Call | Returns |
@@ -103,6 +107,8 @@ python -m sewslm.make_sft data/articles.jsonl data/sft.jsonl 150000
 python -m sewslm.train --stage pretrain --out checkpoints/pretrain.pt --lr 1.5e-3 --max_minutes 180
 python -m sewslm.train --stage sft --init checkpoints/pretrain.pt --out checkpoints/sft.pt \
   --lr 5e-4 --warmup 50 --max_minutes 60
+
+# All training/inference commands take --device auto|cuda|mps|cpu (auto picks a GPU if present).
 
 # 3. Chat (tools hit live Simple English Wikipedia)
 python -m sewslm.chat --ckpt checkpoints/sft.pt

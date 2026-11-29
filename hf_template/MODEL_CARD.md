@@ -25,7 +25,7 @@ Code, training pipeline and model-independent tools: https://github.com/Flickwir
 ```bash
 pip install torch transformers
 git clone https://huggingface.co/Flickwire/sew-slm && cd sew-slm
-python agent.py -v "What is a volcano?"
+python agent.py -v "What is a volcano?"    # uses a GPU if available (--device cpu to force CPU)
 ```
 
 `agent.py` runs the tool loop against the live site (simple.wikipedia.org); add
@@ -68,6 +68,10 @@ in them comes from a Simple English Wikipedia article. The answer is always copi
 tool result, and loss is computed only on the model's own tokens, so the model learns to
 answer from what the tool returns rather than from memory.
 
+About 15% of the conversations teach failure handling: reading an article by title when
+search misses it, saying it found nothing when no article matches, and saying it could not
+reach Wikipedia when a tool call fails.
+
 ## Evaluation
 
 {{EVAL}}
@@ -76,6 +80,7 @@ answer from what the tool returns rather than from memory.
 - *Article found*: one of its calls returned the article the question was about.
 - *Answer copied from article*: the answer matches the start of that article's opening text.
 - *Answer F1*: word-overlap F1 between the answer and the article's first two sentences.
+- *Gave the expected reply*: the exact "could not find" or "could not reach" sentence the model was trained to give.
 
 ## Limitations
 

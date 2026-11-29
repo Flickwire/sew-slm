@@ -158,18 +158,30 @@ def main():
 
 
 def render_evals(evals):
+    """Tables from evaluate.py --out files (scenario -> {summary, examples})."""
     if not evals:
         return "_Not yet evaluated._"
-    rows = ["| Evaluation | Questions | Tool called | Article found | Answer copied from article | Answer F1 |",
-            "|---|---|---|---|---|---|"]
-    names = {"eval_offline.json": "Random dump articles (offline tool)",
-             "eval_new_pages.json": "Articles created after the training dump (live tool)"}
-    for k, v in evals.items():
-        s = v["summary"]
-        rows.append(f"| {names.get(k, k)} | {s['n']} | {s['tool_called']:.0%} | {s['article_found']:.0%} | "
-                    f"{s['answer_copied_from_article']:.0%} | {s['answer_f1']:.2f} |")
-    return "\n".join(rows)
-
+    look, expect = [], []
+    names = {"normal": "Random articles from the training dump (offline tool)",
+             "new_pages": "Articles created after the training dump (live tool)",
+             "miss": "Search never returns the article (should read it by title)",
+             "nonexistent": "No such article (should say it found nothing)",
+             "error": "Every tool call fails (should say it could not reach Wikipedia)"}
+    for data in evals.values():
+        for sc, v in data.items():
+            s = v["summary"]
+            if "article_found" in s:
+                look.append(f"| {names.get(sc, sc)} | {s['n']} | {s['tool_called']:.0%} | {s['article_found']:.0%} | "
+                            f"{s['answer_copied_from_article']:.0%} | {s['answer_f1']:.2f} |")
+            else:
+                expect.append(f"| {names.get(sc, sc)} | {s['n']} | {s['tool_called']:.0%} | {s['expected_reply']:.0%} |")
+    out = []
+    if look:
+        out += ["| Lookup questions | Questions | Tool called | Article found | Answer copied from article | Answer F1 |",
+                "|---|---|---|---|---|---|"] + look
+    if expect:
+        out += ["", "| Failure handling | Questions | Tool called | Gave the expected reply |", "|---|---|---|---|"] + expect
+    return "\n".join(out)
 
 if __name__ == "__main__":
     main()

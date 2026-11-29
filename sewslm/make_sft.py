@@ -35,6 +35,9 @@ PERSON_RE = re.compile(r"\b(was|is) an? ([A-Z][a-z]+ )*(actor|actress|singer|pol
 PLACE_RE = re.compile(r"\bis an? (city|town|village|commune|municipality|country|state|province|county|"
                       r"district|river|lake|mountain|island|region|capital)\b")
 NO_ANSWER = "I could not find an article about that in Simple English Wikipedia."
+ERROR_ANSWER = "I could not reach Simple English Wikipedia, so I cannot answer that right now."
+# names produced by sewslm.tools.run_tool for exceptions raised by the backends
+ERROR_NAMES = ["RateLimited", "URLError", "HTTPError", "TimeoutError", "ConnectionResetError", "RuntimeError"]
 
 
 def subject_of(title):
@@ -111,6 +114,68 @@ def build_example(title, wiki, rng):
     return q, steps, ans
 
 
+def matches(subject, result_title):
+    """The relevance rule the model is taught: a result is about the subject if its title,
+    without any '(...)' qualifier, equals the subject (ignoring case)."""
+    return subject_of(result_title).lower() == subject.lower()
+
+
+def miss_results(wiki, subj, rng, n=3):
+    """Search results that contain no article about `subj` (as when search ranks badly)."""
+    out = [(t, sn) for t, sn in search_pairs(wiki, subj) if not matches(subj, t)]
+    words = [w for w in re.findall(r"\w+", subj) if len(w) > 3]
+    if len(out) < n and words:
+        out += [(t, sn) for t, sn in search_pairs(wiki, rng.choice(words))
+                if not matches(subj, t) and t not in dict(out)]
+    while len(out) < n:
+        t = rng.choice(list(wiki.text))
+        if not matches(subj, t) and t not in dict(out):
+            out.append((t, first_sentences(wiki.text[t])))
+    return out[:n]
+
+
+def fake_subject(wiki, rng, titles):
+    """A plausible-looking subject with no article: words from two different titles."""
+    while True:
+        a, b = rng.choice(titles), rng.choice(titles)
+        wa, wb = subject_of(a).split(), subject_of(b).split()
+        if not wa or not wb:
+            continue
+        subj = f"{wa[0]} {wb[-1]}"
+        if subj.lower() not in wiki.lower and len(subj) > 6 and not any(
+                subj.lower() in t.lower() for t in wiki.index.get(wa[0].lower(), [])):
+            return subj
+
+
+def build_tool_error(title, wiki, rng):
+    q, steps, _ = build_example(title, wiki, rng)
+    call = steps[0][0]
+    return q, [(call, f"Error: {rng.choice(ERROR_NAMES)}")], ERROR_ANSWER
+
+
+def build_search_miss(title, wiki, rng):
+    """Search misses the article; the model reads the exact title instead and answers."""
+    subj = subject_of(title)
+    q = rng.choice(WHAT + WHO).format(s=subj)
+    body = wiki.read(title)["text"]
+    steps = [(format_call("search", subj), format_search_results(miss_results(wiki, subj, rng))),
+             (format_call("read", subj if rng.random() < 0.5 else title), format_read_result(title, body))]
+    return q, steps, first_sentences(body, 2)
+
+
+def build_nonexistent(wiki, rng, titles):
+    """No article exists: search returns unrelated articles, read falls back to an unrelated
+    article (as the real tools do) or nothing, and the model says it could not find one."""
+    subj = fake_subject(wiki, rng, titles)
+    q = rng.choice(WHAT + WHO).format(s=subj)
+    art = wiki.read(subj)
+    read_res = format_read_result(art["title"], art["text"]) if art and not matches(subj, art["title"]) \
+        else format_read_result(None, "")
+    steps = [(format_call("search", subj), format_search_results(miss_results(wiki, subj, rng))),
+             (format_call("read", subj), read_res)]
+    return q, steps, NO_ANSWER
+
+
 def build_no_result(rng, wiki):
     # nonsense queries built from scrambled title characters; tool returns nothing
     t = rng.choice(list(wiki.text))
@@ -137,12 +202,20 @@ def main(src, dst, n=120000, seed=0):
     rng.shuffle(titles)
     with open(dst, "w") as f:
         for i in range(n):
-            if rng.random() < 0.02:
+            title = titles[i % len(titles)]
+            r = rng.random()
+            if r < 0.02:      # nonsense query, no results
                 q, steps, ans = build_no_result(rng, wiki)
+            elif r < 0.06:    # the tool fails
+                q, steps, ans = build_tool_error(title, wiki, rng)
+            elif r < 0.11:    # search misses, recover with read
+                q, steps, ans = build_search_miss(title, wiki, rng)
+            elif r < 0.15:    # no such article
+                q, steps, ans = build_nonexistent(wiki, rng, titles)
             else:
-                q, steps, ans = build_example(titles[i % len(titles)], wiki, rng)
+                q, steps, ans = build_example(title, wiki, rng)
             f.write(json.dumps({"segments": render(q, steps, ans)}, ensure_ascii=False) + "\n")
-            if i < 3:
+            if i < 3 or (r < 0.15 and i < 60):
                 print("".join(s for s, _ in render(q, steps, ans)), "\n")
     print(f"wrote {n} examples -> {dst}")
 
