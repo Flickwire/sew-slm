@@ -70,3 +70,29 @@ What changes between models is only how they *express* a call, so:
 - [x] This SLM keeps its own `<|call|>` syntax via a thin adapter over the same tools
 - [x] Tests against the offline dump backend, an MCP stdio round trip and a live smoke test
 - [x] One API request per call, Retry-After handling and caching (Wikimedia rate-limits shared cloud IPs)
+
+## 7. In-browser version (WASM/WebGPU), hosted on GitHub Pages
+The whole model runs in the visitor's browser; tool calls go from the browser straight to
+simple.wikipedia.org. No server.
+
+- [ ] `sewslm/export_onnx.py`: Hugging Face export → ONNX with KV cache
+      (`text-generation-with-past`) plus an 8-bit quantised copy (~15 MB), in the layout
+      transformers.js expects (`onnx/model.onnx`, `onnx/model_quantized.onnx`)
+  - Verify ONNX logits against PyTorch; check the quantised model's answers still match
+- [ ] `web/`: React + TypeScript app built with Vite into static HTML/JS/CSS
+  - transformers.js runs the model: WebGPU when available, WASM otherwise
+  - Agent loop ported from `agent.py`: stop at `<|/call|>`, call the tool, append the
+    result, continue; same `search`/`read` result formatting as training
+  - Tools call the MediaWiki API with `origin=*` (CORS) and identify the client with the
+    `Api-User-Agent` header (browsers do not allow setting `User-Agent`)
+  - Simple but stylish UI: chat thread, example questions, model-loading progress,
+    each tool call shown as a collapsible card linking to the article it used, light/dark
+    themes, works on mobile
+  - Footer: CC BY-SA 4.0 attribution to Simple English Wikipedia contributors, link to the
+    repo and the Hugging Face model, not affiliated with Wikimedia
+- [ ] Model files served from the same GitHub Pages site (no dependency on the Hub repo being
+      public); the 8-bit model by default, full precision optional
+- [ ] GitHub Actions workflow: build `web/` and deploy to GitHub Pages on push to the default
+      branch (repo owner enables Pages with source "GitHub Actions" once)
+- [ ] End-to-end test in headless Chromium (Playwright): model loads, a question triggers a
+      live Wikipedia lookup, the answer is shown
