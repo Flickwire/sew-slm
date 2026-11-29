@@ -10,3 +10,5 @@ web/tsconfig.tsbuildinfo
 .venv/
 hf_export/
 *.pt
+.env
+.env.*
