@@ -54,4 +54,5 @@ Set `TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1` (fast attention) and `PYTHONUTF8
   `.gitignore`). The only model files committed are the 8-bit ONNX files in
   `web/public/models/sew-slm/` for the demo.
 - `main` is the deploy branch: open a PR rather than pushing to it directly.
-- The Hugging Face repo `Flickwire/sew-slm` is private; the owner decides when it goes public.
+- The Hugging Face repo https://huggingface.co/Flickwire/sew-slm is public. Ask before uploading
+  to it: a new upload changes the released model.

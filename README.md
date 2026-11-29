@@ -10,7 +10,7 @@ about articles written or changed after it was trained.
   (AMD RX 7700 XT); it also runs on CPU, much more slowly
 - **Try it in your browser:** https://flickwire.github.io/sew-slm/ (the model runs locally
   in the page; no server)
-- The Hugging Face export is in the repo `Flickwire/sew-slm` (private for now)
+- On Hugging Face: https://huggingface.co/Flickwire/sew-slm (transformers + ONNX, with `agent.py`)
 
 ## Data: Simple English Wikipedia and nothing else
 
