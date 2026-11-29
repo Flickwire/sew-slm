@@ -133,3 +133,23 @@ simple.wikipedia.org. No server.
       loads, searches "a volcano", answers from the article; 60 tokens in 1.6 s
 - [x] Owner enables Pages (Settings → Pages → Source: GitHub Actions); deploys on push to `main`
       to https://flickwire.github.io/sew-slm/
+
+## 8. Browser speed (phase 2 of the 1024-context upgrade)
+- [x] Speed benchmark: `npm run bench` (or the page with `?bench`) times prompt reading, decoding
+      and resuming after a 200-token tool result at 128, 512 and 1,000 tokens of context, and
+      checks the cache gives the same answer as reading from scratch
+- [x] Keep the attention cache between the tool steps of one question (`web/src/worker.ts`)
+- [x] `num_logits_to_keep` input on the ONNX model (`sewslm/onnx_web.py`, run by `export_onnx`)
+- [x] Cross-origin isolation through a service worker (`web/public/coi-sw.js`), so ONNX Runtime
+      uses several threads on GitHub Pages
+- Results in headless Chromium, 4-core cloud machine (2 threads), median of 3 runs:
+
+  | Context | Prompt read, before → after | Tool step, before → after | Decode tok/s, before → after |
+  | --- | --- | --- | --- |
+  | 128 | 114 → 62 ms | 114 → 48 ms | 85 → 85 |
+  | 512 | 504 → 232 ms | 504 → 97 ms | 61 → 68 |
+  | 1,000 | 1,386 → 633 ms | 1,386 → 141 ms | 34 → 39 |
+
+- [ ] Fused attention/rotary/RMSNorm operators: needs the full-precision ONNX export (run the
+      ONNX Runtime transformer optimiser before quantising); decoding at long contexts is now
+      limited by unfused attention

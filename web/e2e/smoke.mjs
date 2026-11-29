@@ -41,6 +41,10 @@ if (process.env.RELAY_WIKI === "1") {
 }
 
 await page.goto(url);
+// coi-sw.js reloads the page once to make it cross-origin isolated (multithreading)
+await page.waitForFunction(() => window.crossOriginIsolated, null, { timeout: 15000 }).catch(() => {});
+await page.waitForLoadState("load");
+console.log("cross-origin isolated:", await page.evaluate(() => window.crossOriginIsolated));
 
 // 1. live Wikipedia from the page (CORS + Api-User-Agent)
 const live = await page.evaluate(async () => { try {

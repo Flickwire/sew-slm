@@ -18,6 +18,9 @@ interface Turn {
   tokens?: number;
 }
 
+// ?bench runs a speed benchmark once the model has loaded (see src/bench.ts and e2e/bench.mjs)
+const BENCH = new URLSearchParams(location.search).has("bench");
+
 const mb = (b: number) => `${(b / 1e6).toFixed(1)} MB`;
 
 export default function App() {
@@ -27,6 +30,7 @@ export default function App() {
   const [loadError, setLoadError] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
+  const [bench, setBench] = useState<Extract<FromWorker, { type: "bench" }> | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     (localStorage.getItem("theme") as "light" | "dark") ??
     (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
@@ -58,6 +62,7 @@ export default function App() {
         case "progress": setProgress({ loaded: m.loaded, total: m.total }); break;
         case "ready":
           setStatus("ready");
+          if (BENCH) w.postMessage({ type: "bench" });
           pending.current.splice(0).forEach((p) => w.postMessage({ type: "ask", ...p }));
           break;
         case "load-error": setStatus("error"); setLoadError(m.message); break;
@@ -65,6 +70,7 @@ export default function App() {
         case "draft": update(m.id, (t) => ({ ...t, draft: m.text })); break;
         case "answer": update(m.id, (t) => ({ ...t, answer: m.text, draft: "", ms: m.ms, tokens: m.tokens })); break;
         case "ask-error": update(m.id, (t) => ({ ...t, error: m.message })); break;
+        case "bench": setBench(m); console.log("bench", JSON.stringify(m)); break;
       }
     };
     // A root-relative path, not a full URL: transformers.js 4.3 skips its local-file check for
@@ -128,6 +134,8 @@ export default function App() {
           {status === "error" && (
             <div><strong>Could not load the model</strong><span className="muted">{loadError}</span></div>)}
         </section>
+
+        {bench && <pre id="bench">{JSON.stringify(bench, null, 1)}</pre>}
 
         <div className="thread">
           {turns.map((t) => (

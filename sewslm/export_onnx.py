@@ -9,7 +9,8 @@ Writes the transformers.js layout:
   config.json, generation_config.json, tokenizer.json, tokenizer_config.json, ...
   onnx/model.onnx             full precision, with KV cache inputs/outputs
   onnx/model_quantized.onnx   8-bit weights (dynamic quantisation)
-and checks both against PyTorch.
+and checks both against PyTorch. Both get a `num_logits_to_keep` input (see sewslm/onnx_web.py),
+so generation computes the output layer for the last position only.
 """
 import argparse
 import os
@@ -51,6 +52,8 @@ def onnx_logits(path, ids, n_layer, n_kv, head_dim):
     names = {i.name for i in sess.get_inputs()}
     B, T = ids.shape
     feed = {"input_ids": ids.astype(np.int64), "attention_mask": np.ones((B, T), dtype=np.int64)}
+    if "num_logits_to_keep" in names:
+        feed["num_logits_to_keep"] = np.array(0, dtype=np.int64)  # all positions
     if "position_ids" in names:
         feed["position_ids"] = np.tile(np.arange(T, dtype=np.int64), (B, 1))
     for i in range(n_layer):
@@ -89,6 +92,9 @@ def main():
     a = ap.parse_args()
     export(a.hf, a.out)
     quantize(a.out)
+    from .onnx_web import main as add_keep
+    for name in ("model.onnx", "model_quantized.onnx"):
+        add_keep(os.path.join(a.out, "onnx", name))
     rep = verify(a.hf, a.out)
     for k, v in rep.items():
         print(f"{k}: {v['size_mb']:.1f} MB  max|diff| {v['max_abs_diff']:.2e}  top-1 agreement {v['top1_agreement']:.1%}")
