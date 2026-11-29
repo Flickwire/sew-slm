@@ -45,7 +45,7 @@
       after reviewing
 
 ## 6. Portable tool for other models
-The tools in `sewslm/tools.py` are plain Python with no dependency on this model.
+The tools (now `sew_tools/`) are plain Python with no dependency on this model.
 What changes between models is only how they *express* a call, so:
 - [x] Split the tools into a small package (`sew_tools/`) with no torch dependency
 - [x] JSON Schema definitions for `search` and `read`, in the format used by OpenAI/Anthropic
@@ -54,4 +54,5 @@ What changes between models is only how they *express* a call, so:
 - [x] MCP server (`python -m sew_tools.mcp_server`) exposing the same two tools, for
       Claude Desktop / Claude Code and other MCP clients
 - [x] This SLM keeps its own `<|call|>` syntax via a thin adapter over the same tools
-- [x] Tests against the offline dump backend and a live smoke test
+- [x] Tests against the offline dump backend, an MCP stdio round trip and a live smoke test
+- [x] One API request per call, Retry-After handling and caching (Wikimedia rate-limits shared cloud IPs)
