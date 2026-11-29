@@ -3,7 +3,7 @@
   python -m sewslm.evaluate --ckpt checkpoints/sft.pt --offline data/articles.jsonl -n 200
       Questions about random dump articles, answered with the offline dump tool, plus the
       robustness scenarios below.
-  python -m sewslm.evaluate --ckpt checkpoints/sft.pt --new-pages 20
+  python -m sewslm.evaluate --ckpt checkpoints/sft.pt --new-pages 30
       Questions about articles created on live Simple English Wikipedia AFTER the dump
       the model was trained on, answered with the live API.
 

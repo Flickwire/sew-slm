@@ -4,9 +4,13 @@ A small language model trained **only on Simple English Wikipedia**, that can
 **call tools to look things up on Simple English Wikipedia** — so it can answer
 about articles written or changed after it was trained.
 
-- ~14M parameters (6 layers, d=384, 6 heads, 512-token context, RoPE, RMSNorm, SwiGLU)
+- 13.8M parameters (6 layers, d=384, 6 heads, 512-token context, RoPE, RMSNorm, SwiGLU)
 - 8,192-token byte-level BPE tokenizer, trained on the same corpus
-- Trains on CPU (no GPU needed); the whole pipeline runs in a few hours
+- Pretraining takes about 26 minutes and fine-tuning about 9 minutes on a consumer GPU
+  (AMD RX 7700 XT); it also runs on CPU, much more slowly
+- **Try it in your browser:** https://flickwire.github.io/sew-slm/ (the model runs locally
+  in the page; no server)
+- On Hugging Face: https://huggingface.co/Flickwire/sew-slm (transformers + ONNX, with `agent.py`)
 
 ## Data: Simple English Wikipedia and nothing else
 
@@ -38,6 +42,21 @@ is what lets it use information newer than its training data.
 About 15% of the conversations teach failure handling: when search misses the article the
 model reads it by exact title; when no article matches it says it could not find one; when a
 tool call fails it says it could not reach Simple English Wikipedia.
+
+## Results
+
+| Evaluation | Article found | Answer copied from article | F1 |
+|---|---|---|---|
+| Offline, 200 random dump articles | 98% | 94% | 0.94 |
+| Live, 30 articles created on simple.wikipedia.org **after** the dump (titles not in the training dump) | 93% | 93% | 0.89 |
+
+Failure handling (offline, 200 questions each): when search misses the article, `read:` finds it
+66% of the time (F1 0.63); for subjects with no article the model says it could not find one 84%
+of the time; on tool errors it says it could not reach Simple English Wikipedia 100% of the time.
+
+Training: pretraining reached val loss 2.86 after 6,000 steps at batch 64×512 (~197M tokens,
+~2.5 passes over the corpus). Fine-tuning ran 2,000 steps; held-out conversation loss 0.028,
+text val loss 2.93. Full numbers are in `eval_offline.json`, `eval_new_pages.json` and `PLAN.md`.
 
 ## Tools
 
@@ -103,12 +122,14 @@ python -m sewslm.tokenizer data/articles.jsonl data/tokenizer.json 8192
 python -m sewslm.prepare  data/articles.jsonl data/tokenizer.json data/
 python -m sewslm.make_sft data/articles.jsonl data/sft.jsonl 150000
 
-# 2. Train (times are for a 4-core CPU; use --steps instead of --max_minutes for a fixed length)
-python -m sewslm.train --stage pretrain --out checkpoints/pretrain.pt --lr 1.5e-3 --max_minutes 180
+# 2. Train (the commands used for the released model; ~26 + 9 minutes on an RX 7700 XT)
+python -m sewslm.train --stage pretrain --out checkpoints/pretrain.pt \
+  --batch 64 --accum 1 --lr 1.5e-3 --steps 6000
 python -m sewslm.train --stage sft --init checkpoints/pretrain.pt --out checkpoints/sft.pt \
-  --lr 5e-4 --warmup 50 --max_minutes 60
+  --batch 64 --accum 1 --lr 5e-4 --warmup 50 --steps 2000
 
 # All training/inference commands take --device auto|cuda|mps|cpu (auto picks a GPU if present).
+# On CPU, use --max_minutes to cap the run time instead of a fixed --steps.
 
 # 3. Chat (tools hit live Simple English Wikipedia)
 python -m sewslm.chat --ckpt checkpoints/sft.pt
@@ -128,9 +149,31 @@ pip install pytest anyio mcp transformers
 python -m pytest tests
 ```
 
+### Training on an AMD GPU (ROCm on Windows)
+
+The released model was trained on an AMD RX 7700 XT using AMD's ROCm PyTorch wheels for
+Windows (ROCm 7.2.1, PyTorch 2.9.1, Python 3.12, in a project `.venv`). ROCm shows up in
+PyTorch as `cuda`, so `--device auto` picks it with no code changes. bf16 autocast and fused
+AdamW work.
+
+```powershell
+$env:TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL = "1"   # fast attention; without it ~34k vs ~125k tokens/s
+$env:PYTHONUTF8 = "1"                               # scripts open files without an explicit encoding
+```
+
+`--compile 1` does not work there, because AMD's Windows build has no Triton.
+
 Wikimedia rate-limits API clients without a descriptive `User-Agent`. Set your
 own contact details with `SEW_TOOLS_USER_AGENT` or `WikipediaAPI(user_agent=...)`, per the
 [Wikimedia User-Agent policy](https://meta.wikimedia.org/wiki/User-Agent_policy).
+
+## In-browser demo
+
+`web/` is a static React app that runs the 8-bit ONNX model (~14 MB) in the visitor's browser
+with ONNX Runtime Web, and calls the Simple English Wikipedia API directly from the page.
+`.github/workflows/pages.yml` builds it and deploys to https://flickwire.github.io/sew-slm/ on
+pushes to `main` that touch `web/`. See [`web/README.md`](web/README.md) for building it and
+regenerating the model files.
 
 ## Layout
 
@@ -152,13 +195,17 @@ sewslm/
   chat.py         agent loop: generate -> tool call -> result -> answer
   evaluate.py     tool-use evaluation, including post-training articles
   export_hf.py    Hugging Face export with logit check
+  export_onnx.py  ONNX export (with KV cache, plus an 8-bit copy) for the browser demo
 hf_template/      agent.py and model card shipped with the Hugging Face export
+web/              in-browser demo (React + ONNX Runtime Web), deployed to GitHub Pages
 tests/
+eval_*.json       evaluation results for the released model
+PLAN.md           project plan, decisions and training log
 ```
 
 ## Limitations
 
-A 14M-parameter model trained on 77M tokens writes simple but often unreliable
+A 13.8M-parameter model trained on 77M tokens writes simple but often unreliable
 prose on its own. It is useful mainly as a *reader* of what the tool returns.
 It answers single questions; it was not trained on multi-turn chat or on
 questions that need reasoning across several articles.
