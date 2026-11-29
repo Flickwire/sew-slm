@@ -131,4 +131,5 @@ simple.wikipedia.org. No server.
       live Wikipedia lookup, the answer is shown (passes with the smoke-test model)
 - [x] Re-run the end-to-end test with the trained model (local preview, in-app browser):
       loads, searches "a volcano", answers from the article; 60 tokens in 1.6 s
-- [ ] Owner enables Pages (Settings → Pages → Source: GitHub Actions); deploys on push to `main`
+- [x] Owner enables Pages (Settings → Pages → Source: GitHub Actions); deploys on push to `main`
+      to https://flickwire.github.io/sew-slm/
