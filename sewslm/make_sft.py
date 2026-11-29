@@ -1,0 +1,147 @@
+"""Build tool-use training conversations from Simple English Wikipedia articles.
+
+Every fact in every example comes from a SEW article: the question names an
+article, the tool result is that article's text (as the LocalWiki tool returns
+it), and the answer is copied from the tool result. The model thereby learns to
+look things up and answer from what the tool returns, not from memory.
+
+Usage: python -m sewslm.make_sft data/articles.jsonl data/sft.jsonl [n_examples]
+"""
+import json
+import random
+import re
+import sys
+
+from .chat_format import (ASSISTANT, END, END_RESULT, RESULT, USER, format_call,
+                          format_read_result, format_search_results)
+from .textclean import first_sentences
+from .tools import LocalWiki
+
+WHAT = ["What is {s}?", "What is {s}", "what is {s}?", "What are {s}?", "Can you tell me what {s} is?",
+        "Explain {s}.", "What does {s} mean?", "Define {s}.", "{s}?", "Tell me about {s}.",
+        "What do you know about {s}?", "Give me information about {s}.", "I want to know about {s}."]
+WHO = ["Who is {s}?", "Who was {s}?", "who was {s}", "Tell me about {s}.", "Who is {s}",
+       "What do you know about {s}?", "Can you tell me who {s} was?", "{s}?"]
+WHERE = ["Where is {s}?", "Tell me about {s}.", "What is {s}?", "where is {s}", "What do you know about {s}?"]
+MORE = ["Tell me more about {s}.", "Describe {s} in detail.", "Give me a detailed explanation of {s}.",
+        "Can you explain {s} in more detail?", "Write a few sentences about {s}.",
+        "I need a longer answer about {s}.", "Read the article about {s}."]
+
+PERSON_RE = re.compile(r"\b(was|is) an? ([A-Z][a-z]+ )*(actor|actress|singer|politician|writer|player|footballer|"
+                       r"musician|artist|painter|scientist|author|poet|composer|director|businessman|"
+                       r"rapper|wrestler|lawyer|king|queen|emperor|philosopher|athlete|journalist|"
+                       r"cricketer|boxer|cyclist|model|comedian|producer|engineer|inventor|physicist|"
+                       r"chemist|mathematician|priest|bishop|general|soldier|activist)\b")
+PLACE_RE = re.compile(r"\bis an? (city|town|village|commune|municipality|country|state|province|county|"
+                      r"district|river|lake|mountain|island|region|capital)\b")
+NO_ANSWER = "I could not find an article about that in Simple English Wikipedia."
+
+
+def subject_of(title):
+    s = re.sub(r"\s*\([^)]*\)$", "", title).strip()
+    return s
+
+
+def article_ok(title, text):
+    if len(text) < 200 or title.startswith(("List of", "Lists of")) or re.match(r"^\d+(s)?( BC)?$", title):
+        return False
+    lead = first_sentences(text, 1)
+    words = subject_of(title).split()
+    return bool(words) and len(lead) > 40 and words[0].lower() in lead.lower()
+
+
+def answer_from(text, n_sent):
+    return first_sentences(text, n_sent, max_chars=500 if n_sent > 2 else 400)
+
+
+def ensure_in_results(results, title, wiki, rng):
+    titles = [t for t, _ in results]
+    if title in titles:
+        return results
+    entry = (title, first_sentences(wiki.text[title]))
+    results = results[:2]
+    results.insert(rng.randrange(0, min(len(results), 1) + 1), entry)
+    return results
+
+
+def variants(s, rng):
+    out = s
+    r = rng.random()
+    if r < 0.15:
+        out = s.lower()
+    return out
+
+
+def build_example(title, wiki, rng):
+    text = wiki.text[title]
+    subj = subject_of(title)
+    lead = first_sentences(text, 1)
+    if PERSON_RE.search(lead):
+        pool = WHO
+    elif PLACE_RE.search(lead):
+        pool = WHERE
+    else:
+        pool = WHAT
+    kind = rng.random()
+    s_q = variants(subj, rng)
+    if kind < 0.72:  # search -> answer from snippet
+        q = rng.choice(pool).format(s=s_q)
+        query = s_q if rng.random() < 0.8 else subj
+        results = ensure_in_results(wiki.search(query), title, wiki, rng)
+        res = format_search_results(results)
+        snippet = dict(results)[title]
+        ans = snippet if rng.random() < 0.6 else first_sentences(snippet, 1)
+        steps = [(format_call("search", query), res)]
+    elif kind < 0.86:  # read directly
+        q = rng.choice(MORE).format(s=s_q)
+        t, body = wiki.read(title)
+        steps = [(format_call("read", subj if rng.random() < 0.5 else title), format_read_result(title, body))]
+        ans = answer_from(body, 3)
+    else:  # search then read the matching result
+        q = rng.choice(MORE).format(s=s_q)
+        results = ensure_in_results(wiki.search(s_q), title, wiki, rng)
+        t, body = wiki.read(title)
+        steps = [(format_call("search", s_q), format_search_results(results)),
+                 (format_call("read", title), format_read_result(title, body))]
+        ans = answer_from(body, 3)
+    return q, steps, ans
+
+
+def build_no_result(rng, wiki):
+    # nonsense queries built from scrambled title characters; tool returns nothing
+    t = rng.choice(list(wiki.text))
+    junk = "".join(rng.sample(t.replace(" ", ""), k=min(len(t.replace(" ", "")), 8))).lower()
+    q = rng.choice(WHAT).format(s=junk)
+    return q, [(format_call("search", junk), "No results.")], NO_ANSWER
+
+
+def render(q, steps, ans):
+    """Return list of (text, trainable) segments."""
+    segs = [(USER + q + END, False), (ASSISTANT, False)]
+    for call, res in steps:
+        segs.append((call, True))
+        segs.append((RESULT + res + END_RESULT, False))
+    segs.append((ans + END, True))
+    return segs
+
+
+def main(src, dst, n=120000, seed=0):
+    rng = random.Random(seed)
+    wiki = LocalWiki(src)
+    titles = [t for t, x in wiki.text.items() if article_ok(t, x)]
+    print(f"{len(titles)} usable articles")
+    rng.shuffle(titles)
+    with open(dst, "w") as f:
+        for i in range(n):
+            if rng.random() < 0.02:
+                q, steps, ans = build_no_result(rng, wiki)
+            else:
+                q, steps, ans = build_example(titles[i % len(titles)], wiki, rng)
+            f.write(json.dumps({"segments": render(q, steps, ans)}, ensure_ascii=False) + "\n")
+            if i < 3:
+                print("".join(s for s, _ in render(q, steps, ans)), "\n")
+    print(f"wrote {n} examples -> {dst}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 120000)
