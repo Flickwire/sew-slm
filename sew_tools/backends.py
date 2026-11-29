@@ -22,8 +22,7 @@ API = "https://simple.wikipedia.org/w/api.php"
 # Wikimedia asks API clients to send a descriptive User-Agent with contact details:
 # https://meta.wikimedia.org/wiki/User-Agent_policy  -- set SEW_TOOLS_USER_AGENT to your own,
 # e.g. "my-app/1.0 (https://example.org/my-app; me@example.org)". Generic agents may get HTTP 429.
-DEFAULT_UA = os.environ.get("SEW_TOOLS_USER_AGENT",
-                            "SEW-SLM/0.1 (small language model tool-use demo; python-urllib)")
+DEFAULT_UA = "sew-tools/0.1 (https://github.com/Flickwire/sew-slm) python-urllib"
 
 
 def _truncate(text, max_chars):
