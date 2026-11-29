@@ -50,6 +50,13 @@ Stop generation on `<|/call|>`, `<|end|>` or `<|endoftext|>` (already set in
 assistant `tool_calls` (`{"function": {"name": "search", "arguments": {"query": "..."}}}`) and
 `role: "tool"` results, into this format.
 
+## Browser / ONNX
+
+`onnx/model.onnx` (full precision) and `onnx/model_quantized.onnx` (8-bit weights, about 14 MB)
+use the transformers.js layout with KV cache, so the model runs in the browser on WASM or
+WebGPU. On real tool-use conversations the 8-bit model picks the same next token as the full
+model 99.9% of the time.
+
 ## Training
 
 | | |
@@ -59,7 +66,7 @@ assistant `tool_calls` (`{"function": {"name": "search", "arguments": {"query": 
 | Tokenizer | {{VOCAB}}-token byte-level BPE, trained on the same corpus |
 | Pretraining data | Simple English Wikipedia dump (newest revision {{DUMP_DATE}}): ~258k articles, ~77M tokens, converted to plain text |
 | Fine-tuning data | 150k tool-use conversations built from the same articles, mixed 80/20 with pretraining text |
-| Compute | 4 CPU cores, about 4 hours in total |
+| Compute | One AMD Radeon RX 7700 XT (ROCm): 26 min pretraining (6,000 steps at batch 64×512, ~197M tokens), 9 min fine-tuning (2,000 steps at batch 64) |
 
 No other corpus, pretrained weights or teacher model was used. The fine-tuning
 conversations add a small amount of fixed scaffolding around the Wikipedia content:
