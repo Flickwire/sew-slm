@@ -81,8 +81,8 @@
 
 ## 5. Upload
 - [x] Hugging Face hosts allowed in the cloud environment; write token saved as a network secret
-- [ ] Create the Hub repo `Flickwire/sew-slm` as **private** and upload; the owner makes it public
-      after reviewing
+- [x] Create the Hub repo `Flickwire/sew-slm` as **private** and upload (2026-11-29)
+- [ ] Owner reviews the Hub repo and makes it public
 
 ## 6. Portable tool for other models
 The tools (now `sew_tools/`) are plain Python with no dependency on this model.
