@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sew-slm"
+version = "0.1.0"
+description = "A small language model trained only on Simple English Wikipedia, with Simple English Wikipedia lookup tools usable by any model"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "CC-BY-SA-4.0"
+dependencies = []          # sew_tools itself needs only the standard library
+
+[project.optional-dependencies]
+mcp = ["mcp"]
+train = ["torch>=2.2", "tokenizers>=0.15", "numpy", "mwparserfromhell>=0.6"]
+hf = ["transformers>=4.40", "safetensors", "huggingface_hub"]
+test = ["pytest", "anyio"]
+
+[project.scripts]
+sew-tools-mcp = "sew_tools.mcp_server:main"
+
+[tool.setuptools]
+packages = ["sew_tools", "sewslm"]

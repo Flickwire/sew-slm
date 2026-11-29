@@ -17,8 +17,8 @@ import re
 
 from .chat import Agent
 from .make_sft import subject_of
-from .textclean import first_sentences
-from .tools import LocalWiki, WikipediaAPI
+from sew_tools.backends import LocalWiki, WikipediaAPI
+from sew_tools.textclean import first_sentences
 
 
 def f1(a, b):
@@ -41,7 +41,7 @@ def new_page_titles(api, n, since):
     titles = [r["title"] for r in data["query"]["recentchanges"]]
     ok = []
     for i in range(0, len(titles), 20):
-        ex, _ = api._extracts(titles[i:i + 20])
+        ex, _, _ = api._extracts(titles[i:i + 20])
         ok += [(t, x) for t, x in ex.items() if len(x) > 80]
     return ok[:n]  # newest first
 

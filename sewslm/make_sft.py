@@ -14,8 +14,8 @@ import sys
 
 from .chat_format import (ASSISTANT, END, END_RESULT, RESULT, USER, format_call,
                           format_read_result, format_search_results)
-from .textclean import first_sentences
-from .tools import LocalWiki
+from sew_tools.backends import LocalWiki
+from sew_tools.textclean import first_sentences
 
 WHAT = ["What is {s}?", "What is {s}", "what is {s}?", "What are {s}?", "Can you tell me what {s} is?",
         "Explain {s}.", "What does {s} mean?", "Define {s}.", "{s}?", "Tell me about {s}.",
@@ -54,6 +54,10 @@ def answer_from(text, n_sent):
     return first_sentences(text, n_sent, max_chars=500 if n_sent > 2 else 400)
 
 
+def search_pairs(wiki, query):
+    return [(r["title"], r["snippet"]) for r in wiki.search(query)]
+
+
 def ensure_in_results(results, title, wiki, rng):
     titles = [t for t, _ in results]
     if title in titles:
@@ -87,20 +91,20 @@ def build_example(title, wiki, rng):
     if kind < 0.72:  # search -> answer from snippet
         q = rng.choice(pool).format(s=s_q)
         query = s_q if rng.random() < 0.8 else subj
-        results = ensure_in_results(wiki.search(query), title, wiki, rng)
+        results = ensure_in_results(search_pairs(wiki, query), title, wiki, rng)
         res = format_search_results(results)
         snippet = dict(results)[title]
         ans = snippet if rng.random() < 0.6 else first_sentences(snippet, 1)
         steps = [(format_call("search", query), res)]
     elif kind < 0.86:  # read directly
         q = rng.choice(MORE).format(s=s_q)
-        t, body = wiki.read(title)
+        body = wiki.read(title)["text"]
         steps = [(format_call("read", subj if rng.random() < 0.5 else title), format_read_result(title, body))]
         ans = answer_from(body, 3)
     else:  # search then read the matching result
         q = rng.choice(MORE).format(s=s_q)
-        results = ensure_in_results(wiki.search(s_q), title, wiki, rng)
-        t, body = wiki.read(title)
+        results = ensure_in_results(search_pairs(wiki, s_q), title, wiki, rng)
+        body = wiki.read(title)["text"]
         steps = [(format_call("search", s_q), format_search_results(results)),
                  (format_call("read", title), format_read_result(title, body))]
         ans = answer_from(body, 3)
