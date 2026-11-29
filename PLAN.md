@@ -14,15 +14,15 @@
 - [ ] Record results in the README and the model card
 
 ## 3. Hugging Face export
-- [ ] `sewslm/export_hf.py`: convert the checkpoint to `LlamaForCausalLM`
+- [x] `sewslm/export_hf.py`: convert the checkpoint to `LlamaForCausalLM`
       (`tie_word_embeddings=True`, `rms_norm_eps=1e-6`, `intermediate_size=1024`, no biases)
   - Reorder q/k projection rows: this model applies RoPE to interleaved pairs
     (`x[..., ::2]`, `x[..., 1::2]`); HF Llama rotates halves (`rotate_half`).
-  - Verify: HF model and original model give the same logits (max abs diff < 1e-4)
-- [ ] Save as `safetensors` with `config.json` and `generation_config.json`
-- [ ] Tokenizer: wrap `tokenizer.json` as `PreTrainedTokenizerFast` with the special tokens;
+  - [x] Verify: HF model and original model give the same logits (max abs diff < 1e-4; measured 2.6e-6 on a test checkpoint)
+- [x] Save as `safetensors` with `config.json` and `generation_config.json`
+- [x] Tokenizer: wrap `tokenizer.json` as `PreTrainedTokenizerFast` with the special tokens;
       add a `chat_template` that renders `<|user|>`, `<|assistant|>`, `<|call|>`, `<|result|>`
-- [ ] Ship `agent.py` in the HF repo: a standalone loop using `transformers` that stops at
+- [x] Ship `agent.py` in the HF repo: a standalone loop using `transformers` that stops at
       `<|/call|>`, calls Simple English Wikipedia, inserts `<|result|>…<|/result|>` and continues
 
 ## 4. Model card and licence
@@ -32,11 +32,12 @@
   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Dump:
   simplewiki-latest-pages-articles, newest revision 2026-11-02. Text was converted to
   plain text and tool-use conversations were built from it."
+- [x] Model card template (`hf_template/MODEL_CARD.md`); evaluation table is filled in at export
 - Card contents: architecture, data (SEW only, including the fixed question templates),
   training procedure and compute, tool-call format, evaluation results, limitations
 - No Wikipedia/Wikimedia logos; state that the project is not affiliated with or endorsed
   by the Wikimedia Foundation
-- Apply the same licence and attribution to this repository's README
+- [x] Apply the same licence and attribution to this repository's README
 
 ## 5. Upload
 - [x] Hugging Face hosts allowed in the cloud environment; write token saved as a network secret
@@ -46,11 +47,11 @@
 ## 6. Portable tool for other models
 The tools in `sewslm/tools.py` are plain Python with no dependency on this model.
 What changes between models is only how they *express* a call, so:
-- [ ] Split the tools into a small package (`sew_tools/`) with no torch dependency
-- [ ] JSON Schema definitions for `search` and `read`, in the format used by OpenAI/Anthropic
+- [x] Split the tools into a small package (`sew_tools/`) with no torch dependency
+- [x] JSON Schema definitions for `search` and `read`, in the format used by OpenAI/Anthropic
       function calling and `transformers` `apply_chat_template(tools=...)`, plus a
       `dispatch(name, arguments)` function
-- [ ] MCP server (`python -m sew_tools.mcp_server`) exposing the same two tools, for
+- [x] MCP server (`python -m sew_tools.mcp_server`) exposing the same two tools, for
       Claude Desktop / Claude Code and other MCP clients
-- [ ] This SLM keeps its own `<|call|>` syntax via a thin adapter over the same tools
-- [ ] Tests against the offline dump backend and a live smoke test
+- [x] This SLM keeps its own `<|call|>` syntax via a thin adapter over the same tools
+- [x] Tests against the offline dump backend and a live smoke test

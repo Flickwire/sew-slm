@@ -46,12 +46,44 @@ The model emits `<|call|>tool: argument<|/call|>`. The agent loop
 (`sewslm/chat.py`) stops generating there, runs the tool, appends
 `<|result|>...<|/result|>`, and lets the model continue — up to 3 calls per question.
 
-Two backends answer the same calls:
-- `WikipediaAPI` — the live MediaWiki API at `simple.wikipedia.org` (default)
-- `LocalWiki` — the extracted dump, used to build training data and offline
+Two backends, in the model-independent `sew_tools` package, answer the same calls:
+- `WikipediaAPI`: the live MediaWiki API at `simple.wikipedia.org` (default)
+- `LocalWiki`: the extracted dump, used to build training data and for offline use
 
 Live results go through the same text clean-up as the training data, so the
 model sees the same style of text at inference as in training.
+
+## Using the tools with other models
+
+`sew_tools` needs only the Python standard library. It provides JSON Schema
+definitions for `search` and `read` and a `dispatch()` function that runs them.
+
+```python
+from sew_tools import WikipediaAPI, openai_tools, anthropic_tools, dispatch
+
+wiki = WikipediaAPI(user_agent="my-app/1.0 (https://example.org; me@example.org)")
+
+# OpenAI-style function calling (also transformers apply_chat_template(tools=...), vLLM, Ollama)
+tools = openai_tools()
+# Anthropic Messages API
+tools = anthropic_tools()
+
+# When the model calls a tool:
+result = dispatch(name, arguments, wiki)   # arguments: dict or JSON string -> JSON-serialisable dict
+```
+
+As an MCP server (Claude Desktop, Claude Code and other MCP clients):
+
+```bash
+pip install mcp
+python -m sew_tools.mcp_server                                    # live site
+python -m sew_tools.mcp_server --offline data/articles.jsonl      # local dump
+claude mcp add simple-wikipedia -- python -m sew_tools.mcp_server # register with Claude Code
+```
+
+Each tool call makes a single API request. Results are cached for 10 minutes, and HTTP 429
+responses are retried after the server's `Retry-After` delay (up to `max_wait`, 30 s by default).
+Beyond that, the tool returns an error instead of hanging.
 
 ## Usage
 
@@ -77,30 +109,45 @@ python -m sewslm.chat --ckpt checkpoints/sft.pt
 python -m sewslm.chat --ckpt checkpoints/sft.pt -q "What is a volcano?" --show-results
 python -m sewslm.chat --ckpt checkpoints/sft.pt --offline data/articles.jsonl   # no network
 
-# 4. Evaluate
-python -m sewslm.evaluate --ckpt checkpoints/sft.pt --offline data/articles.jsonl -n 200
-python -m sewslm.evaluate --ckpt checkpoints/sft.pt --new-pages 30   # articles created after the dump
+# 4. Export for Hugging Face (transformers LlamaForCausalLM + tokenizer + agent.py + model card)
+python -m sewslm.export_hf --ckpt checkpoints/sft.pt --out hf_export \
+  --eval-json eval_offline.json eval_new_pages.json
+
+# 5. Evaluate
+python -m sewslm.evaluate --ckpt checkpoints/sft.pt --offline data/articles.jsonl -n 200 --out eval_offline.json
+python -m sewslm.evaluate --ckpt checkpoints/sft.pt --new-pages 30 --out eval_new_pages.json  # created after the dump
+
+# Tests (SEW_LIVE=1 also runs checks against the live site)
+pip install pytest anyio mcp transformers
+python -m pytest tests
 ```
 
-Wikimedia rate-limits API clients without a descriptive `User-Agent`; set your
-own contact details with `WikipediaAPI(user_agent=...)` per the
+Wikimedia rate-limits API clients without a descriptive `User-Agent`. Set your
+own contact details with `SEW_TOOLS_USER_AGENT` or `WikipediaAPI(user_agent=...)`, per the
 [Wikimedia User-Agent policy](https://meta.wikimedia.org/wiki/User-Agent_policy).
 
 ## Layout
 
 ```
+sew_tools/        model-independent tools (standard library only)
+  backends.py     WikipediaAPI (live) and LocalWiki (dump)
+  schema.py       JSON Schema tool definitions, dispatch()
+  mcp_server.py   MCP server
+  textclean.py    text normalisation shared by the dump and the live API
 sewslm/
   extract.py      dump -> clean plain-text articles (mwparserfromhell)
-  textclean.py    text normalisation shared by the dump and the live API
   tokenizer.py    BPE tokenizer training/loading
   prepare.py      articles -> train.bin / val.bin token files
   chat_format.py  special tokens, tool-call syntax
   make_sft.py     tool-use conversations built from SEW articles
   model.py        the transformer (with KV cache for generation)
   train.py        pretraining and tool-use fine-tuning
-  tools.py        search/read tools: live API and offline dump
+  tools.py        adapter from the SLM's <|call|> syntax to sew_tools
   chat.py         agent loop: generate -> tool call -> result -> answer
   evaluate.py     tool-use evaluation, including post-training articles
+  export_hf.py    Hugging Face export with logit check
+hf_template/      agent.py and model card shipped with the Hugging Face export
+tests/
 ```
 
 ## Limitations
@@ -109,3 +156,17 @@ A 14M-parameter model trained on 77M tokens writes simple but often unreliable
 prose on its own. It is useful mainly as a *reader* of what the tool returns.
 It answers single questions; it was not trained on multi-turn chat or on
 questions that need reasoning across several articles.
+
+## Licence and attribution
+
+The model weights and the derived data are released under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the licence of the
+training data.
+
+Trained on text from [Simple English Wikipedia](https://simple.wikipedia.org) by Wikipedia
+contributors, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Source: `simplewiki-latest-pages-articles.xml.bz2` from https://dumps.wikimedia.org/simplewiki/
+(newest revision 2026-11-02). Changes: wikitext was converted to plain text, and tool-use
+conversations were built from it.
+
+This project is not affiliated with or endorsed by the Wikimedia Foundation.
