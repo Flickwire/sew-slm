@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="A tiny language model trained only on Simple English Wikipedia, running entirely in your browser and looking things up on Simple English Wikipedia." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f6df6'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='700'>W</text></svg>" />
+    <script>
+      // Register coi-sw.js and reload once, so the page becomes cross-origin isolated and the
+      // model can use several threads. Without service workers the page still works, single-threaded.
+      if (!window.crossOriginIsolated && window.isSecureContext && "serviceWorker" in navigator) {
+        navigator.serviceWorker.register(new URL("coi-sw.js", location.href)).then((reg) => {
+          if (navigator.serviceWorker.controller) return; // controlled but not isolated: give up
+          const reload = () => sessionStorage.getItem("coi-reload") || (sessionStorage.setItem("coi-reload", "1"), location.reload());
+          if (reg.active) reload();
+          else (reg.installing || reg.waiting)?.addEventListener("statechange", (e) => e.target.state === "activated" && reload());
+        }).catch(() => {});
+      }
+    </script>
     <title>SEW-SLM · a tiny Wikipedia-reading model in your browser</title>
   </head>
   <body>
