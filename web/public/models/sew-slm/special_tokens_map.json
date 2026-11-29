@@ -1,0 +1,13 @@
+{
+  "additional_special_tokens": [
+    "<|user|>",
+    "<|assistant|>",
+    "<|end|>",
+    "<|call|>",
+    "<|/call|>",
+    "<|result|>",
+    "<|/result|>"
+  ],
+  "eos_token": "<|endoftext|>",
+  "pad_token": "<|endoftext|>"
+}

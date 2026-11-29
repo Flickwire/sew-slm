@@ -1,0 +1,403 @@
+{
+ "new_pages": {
+  "summary": {
+   "n": 30,
+   "tool_called": 1.0,
+   "article_found": 0.9333333333333333,
+   "answer_f1": 0.8928380589149146,
+   "answer_copied_from_article": 0.9333333333333333
+  },
+  "examples": [
+   {
+    "title": "Amphoe",
+    "question": "What is Amphoe?",
+    "calls": [
+     "search: Amphoe"
+    ],
+    "answer": "An amphoe (อำเภอ) is a district in Thailand. The provinces of Thailand are divided into amphoe.",
+    "reference": "An amphoe (อำเภอ) is a district in Thailand. The provinces of Thailand are divided into amphoe.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Iona Pinto-Vaz",
+    "question": "What is Iona Pinto-Vaz?",
+    "calls": [
+     "search: Iona Pinto-Vaz"
+    ],
+    "answer": "Iona Pinto-Vaz (born Iona Pinto; 17 June 1942 – 21 June 2012) was an Indian model and beauty pageant winner. She won Eve's Weekly Miss India in 1960.",
+    "reference": "Iona Pinto-Vaz (born Iona Pinto; 17 June 1942 – 21 June 2012) was an Indian model and beauty pageant winner. She won Eve's Weekly Miss India in 1960.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "The Nation (Thailand)",
+    "question": "What do you know about The Nation?",
+    "calls": [
+     "search: The Nation"
+    ],
+    "answer": "The Nation is the oldest continuously published weekly magazine in the United States. It was first founded in July 1895 in New York City.",
+    "reference": "The Nation is an English-language online newspaper from Bangkok, Thailand. It started in 1971 and is owned by Nation Group.",
+    "called": true,
+    "found": false,
+    "f1": 0.22222222222222224,
+    "copied": false
+   },
+   {
+    "title": "1996–97 Austrian women's football championship",
+    "question": "What is 1996–97 Austrian women's football championship?",
+    "calls": [
+     "search: 1996–97 Austrian women's football championship"
+    ],
+    "answer": "The 1996-97 Austrian women's football championship was the 25th season of the competition. It was organized by the Austrian Football Association.",
+    "reference": "The 1996-97 Austrian women's football championship was the 25th season of the competition. It was organized by the Austrian Football Association.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Jay Boogie",
+    "question": "Tell me about Jay Boogie.",
+    "calls": [
+     "search: Jay Boogie"
+    ],
+    "answer": "Jay Boogie (born 26 June 1998) is a Nigerian transgender fashion enthusiast, brand influencer and social media personality. She is the founder of JaySecrets.",
+    "reference": "Jay Boogie (born 26 June 1998) is a Nigerian transgender fashion enthusiast, brand influencer and social media personality. She is the founder of JaySecrets.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Medha Patkar",
+    "question": "Who was Medha Patkar?",
+    "calls": [
+     "search: Medha Patkar"
+    ],
+    "answer": "Medha Patkar (born 1 December 1954) is an Indian social activist.",
+    "reference": "Medha Patkar (born 1 December 1954) is an Indian social activist. She was born in Bombay (now Mumbai).",
+    "called": true,
+    "found": true,
+    "f1": 0.7586206896551725,
+    "copied": true
+   },
+   {
+    "title": "George William Kent Moore",
+    "question": "Tell me about George William Kent Moore.",
+    "calls": [
+     "search: George William Kent Moore"
+    ],
+    "answer": "George William Kent Moore is a Canadian physicist and an academic. He is a professor of physics at the University of Toronto Mississauga.",
+    "reference": "George William Kent Moore is a Canadian physicist and an academic. He is a professor of physics at the University of Toronto Mississauga.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Cycloramphus boraceiensis",
+    "question": "What do you know about Cycloramphus boraceiensis?",
+    "calls": [
+     "search: Cycloramphus boraceiensis"
+    ],
+    "answer": "The Boraceia Catarina button frog or flattened waterfall frog (Cycloramphus boraceiensis) is a frog. It lives in Brazil.",
+    "reference": "The Boraceia Catarina button frog or flattened waterfall frog (Cycloramphus boraceiensis) is a frog. It lives in Brazil.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Rizi Timane",
+    "question": "Tell me about Rizi Timane.",
+    "calls": [
+     "search: Rizi Timane"
+    ],
+    "answer": "Rizi Xavier Timane is a a Nigerian musician, religious minister, writer, and actor. He is an intersex and transgender man.",
+    "reference": "Rizi Xavier Timane is a a Nigerian musician, religious minister, writer, and actor. He is an intersex and transgender man.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Domestic violence in transgender relationships",
+    "question": "What is Domestic violence in transgender relationships?",
+    "calls": [
+     "search: Domestic violence in transgender relationships"
+    ],
+    "answer": "Domestic violence in transgender relationships means violence or abuse between partners when one or both people are transgender. A 2020 review of research found that transgender people are more likely to experience abuse from their partners than cisgender people.",
+    "reference": "Domestic violence in transgender relationships means violence or abuse between partners when one or both people are transgender. A 2020 review of research found that transgender people are more likely to experience abuse from their partners than cisgender people.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Abuja Area Mama",
+    "question": "What is Abuja Area Mama?",
+    "calls": [
+     "search: Abuja Area Mama"
+    ],
+    "answer": "Ifeanyi Chukwu-Agah Benedict (20 April 1991 – 8 August 2024), popularly known as Abuja Area Mama, was a Nigerian sex worker, social media personality, and LGBTQ rights activist.",
+    "reference": "Ifeanyi Chukwu-Agah Benedict (20 April 1991 – 8 August 2024), popularly known as Abuja Area Mama, was a Nigerian sex worker, social media personality, and LGBTQ rights activist. She was killed on 8 August 2024, and her murder case has not yet been solved.",
+    "called": true,
+    "found": true,
+    "f1": 0.7777777777777778,
+    "copied": true
+   },
+   {
+    "title": "American Automatic",
+    "question": "Who was American Automatic?",
+    "calls": [
+     "search: American Automatic"
+    ],
+    "answer": "American Automatic is the debut studio album by Kill Memory Crash.",
+    "reference": "American Automatic is the debut studio album by Kill Memory Crash. The album was released on March 17, 2005.",
+    "called": true,
+    "found": true,
+    "f1": 0.7333333333333334,
+    "copied": true
+   },
+   {
+    "title": "1997–98 Austrian women's football championship",
+    "question": "What is 1997–98 Austrian women's football championship?",
+    "calls": [
+     "search: 1997–98 Austrian women's football championship"
+    ],
+    "answer": "The 1997-98 Austrian women's football championship was the 26th season of the competition. It was organized by the Austrian Football Association.",
+    "reference": "The 1997-98 Austrian women's football championship was the 26th season of the competition. It was organized by the Austrian Football Association.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Camille Dhont",
+    "question": "Tell me about Camille Dhont.",
+    "calls": [
+     "search: Camille Dhont"
+    ],
+    "answer": "Camille Dhont, also known as Camille (born 12 June 2001) is a Belgian singer and actress.",
+    "reference": "Camille Dhont, also known as Camille (born 12 June 2001) is a Belgian singer and actress.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "1998–99 Austrian women's football championship",
+    "question": "Who was 1998–99 Austrian women's football championship?",
+    "calls": [
+     "search: 1998–99 Austrian women's football championship"
+    ],
+    "answer": "The 1998-99 Austrian women's football championship was the 27th season of the competition. It was organized by the Austrian Football Association.",
+    "reference": "The 1998-99 Austrian women's football championship was the 27th season of the competition. It was organized by the Austrian Football Association.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Thai baht",
+    "question": "What do you know about Thai baht?",
+    "calls": [
+     "search: Thai baht"
+    ],
+    "answer": "The Thai baht (Thai: บาท, Thai pronunciation: [bàːt]) is the currency of Thailand. Its currency symbol is ฿ and its ISO 4217 code is THB.",
+    "reference": "The Thai baht (Thai: บาท, Thai pronunciation: [bàːt]) is the currency of Thailand. Its currency symbol is ฿ and its ISO 4217 code is THB.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Bank of Thailand",
+    "question": "What is Bank of Thailand?",
+    "calls": [
+     "search: Bank of Thailand"
+    ],
+    "answer": "The Bank of Thailand (BOT; Thai: ธนาคารแห่งประเทศไทย, RTGS: thanakhan haeng prathet thai) is the central bank of Thailand. It has its main office in Bangkok.",
+    "reference": "The Bank of Thailand (BOT; Thai: ธนาคารแห่งประเทศไทย, RTGS: thanakhan haeng prathet thai) is the central bank of Thailand. It has its main office in Bangkok.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Quantum field theory",
+    "question": "What do you know about Quantum field theory?",
+    "calls": [
+     "search: Quantum field theory"
+    ],
+    "answer": "In theoretical physics, quantum field theory (QFT) is a theory that combines field theory, special relativity and quantum mechanics. It is used in particle physics to explains subatomic particles.",
+    "reference": "In theoretical physics, quantum field theory (QFT) is a theory that combines field theory, special relativity and quantum mechanics. It is used in particle physics to explains subatomic particles.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Standard Gravure shooting",
+    "question": "Who was Standard Gravure shooting?",
+    "calls": [
+     "search: Standard Gravure shooting"
+    ],
+    "answer": "The Standard Gravure shooting was a mass shooting on September 14, 1989. It happened in Louisville, Kentucky, in the United States.",
+    "reference": "The Standard Gravure shooting was a mass shooting on September 14, 1989. It happened in Louisville, Kentucky, in the United States.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Paranoid Android",
+    "question": "What do you know about Paranoid Android?",
+    "calls": [
+     "search: Paranoid Android"
+    ],
+    "answer": "Pranoid Andoid is a song by Radiohead. It is the leading single from their third studio album OK Computer.",
+    "reference": "Pranoid Andoid is a song by Radiohead. It is the leading single from their third studio album OK Computer.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Stop! In the Name of Love",
+    "question": "What do you know about Stop! In the Name of Love?",
+    "calls": [
+     "search: Stop! In the Name of Love"
+    ],
+    "answer": "\"Stop! In the Name of Love\" is a 1965 song recorded by the Supremes for the Motown label.",
+    "reference": "\"Stop! In the Name of Love\" is a 1965 song recorded by the Supremes for the Motown label.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Nancy Lacore",
+    "question": "What is Nancy Lacore?",
+    "calls": [
+     "search: Nancy Lacore"
+    ],
+    "answer": "Nancy Stewart Lacore (born 1968/1969) is an American politician and retired United States Navy officer who is the member-elect of the U.S. House of Representatives from South Carolina's 1st congressional district.",
+    "reference": "Nancy Stewart Lacore (born 1968/1969) is an American politician and retired United States Navy officer who is the member-elect of the U.S. House of Representatives from South Carolina's 1st congressional district.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Jump, Jive an' Wail",
+    "question": "What do you know about Jump, Jive an' Wail?",
+    "calls": [
+     "search: Jump, Jive an' Wail"
+    ],
+    "answer": "\"Jump, Jive an' Wail\" is a 1956 song recorded by Louis Prima. It first appeared on his album The Wildest! and became one of his signature songs.",
+    "reference": "\"Jump, Jive an' Wail\" is a 1956 song recorded by Louis Prima. It first appeared on his album The Wildest! and became one of his signature songs.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "The Hunger Games: Sunrise on the Reaping",
+    "question": "What is The Hunger Games: Sunrise on the Reaping?",
+    "calls": [
+     "search: The Hunger Games: Sunrise on the Reaping"
+    ],
+    "answer": "The Hunger Games: Sunrise on the Reaping is a 2026 American dystopian movie produced and directed by Francis Lawrence. It is based on the 2025 novel Sunrise on the Reaping by Suzanne Collins.",
+    "reference": "The Hunger Games: Sunrise on the Reaping is a 2026 American dystopian movie produced and directed by Francis Lawrence. It is based on the 2025 novel Sunrise on the Reaping by Suzanne Collins.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Iris Apatow",
+    "question": "What do you know about Iris Apatow?",
+    "calls": [
+     "search: Iris Apatow"
+    ],
+    "answer": "Iris Apatow (; born October 12, 2002) is an American actress.",
+    "reference": "Iris Apatow (; born October 12, 2002) is an American actress. She played Arya Hopkins in the Netflix series Love and Krystal Kris in the 2022 Netflix movie The Bubble.",
+    "called": true,
+    "found": true,
+    "f1": 0.5128205128205129,
+    "copied": true
+   },
+   {
+    "title": "Joseph Zada",
+    "question": "What is Joseph Zada?",
+    "calls": [
+     "search: Joseph Zada"
+    ],
+    "answer": "Joseph Cumpston (born 21 July 2005), known professionally as Joseph Zada, is an Australian actor. He is known for his role as Haymitch Abernathy in the 2026 movie The Hunger Games: Sunrise on the Reaping.",
+    "reference": "Joseph Cumpston (born 21 July 2005), known professionally as Joseph Zada, is an Australian actor. He is known for his role as Haymitch Abernathy in the 2026 movie The Hunger Games: Sunrise on the Reaping.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Kelvin Harrison Jr.",
+    "question": "What is Kelvin Harrison Jr.?",
+    "calls": [
+     "search: Kelvin Harrison Jr."
+    ],
+    "answer": "Kelvin Harrison Jr. (born July 23, 1994) is an American actor. He is known for his role as Travis in the horror movie It Comes at Night (2017).",
+    "reference": "Kelvin Harrison Jr. (born July 23, 1994) is an American actor. He is known for his role as Travis in the horror movie It Comes at Night (2017).",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Whitney Peak (actress)",
+    "question": "What is Whitney Peak?",
+    "calls": [
+     "search: Whitney Peak"
+    ],
+    "answer": "Whitney Peak (born 28 January 2003) is a Ugandan-Canadian actress.",
+    "reference": "Whitney Peak (born 28 January 2003) is a Ugandan-Canadian actress. She starred in the HBO Max revival of Gossip Girl (2021–2023) and as Lenore Dove Baird in The Hunger Games: Sunrise on the Reaping (2026).",
+    "called": true,
+    "found": true,
+    "f1": 0.4583333333333333,
+    "copied": true
+   },
+   {
+    "title": "PHL 293B",
+    "question": "What do you know about PHL 293B?",
+    "calls": [
+     "search: PHL 293B"
+    ],
+    "answer": "PHL 293B is a low-metallicity BCD galaxy about 23 million parsecs (75 megalight years) from earth.",
+    "reference": "PHL 293B is a low-metallicity BCD galaxy about 23 million parsecs (75 megalight years) from earth.",
+    "called": true,
+    "found": true,
+    "f1": 1.0,
+    "copied": true
+   },
+   {
+    "title": "Blue Line (Washington Metro)",
+    "question": "What do you know about Blue Line?",
+    "calls": [
+     "search: Blue Line"
+    ],
+    "answer": "The Blue Line, also known as the O'Hare-Congress Line and the West-Northwest Line, is a 26.93-mile (43.34 km) long Chicago \"L\" line which goes through the Loop from O'Hare International Airport at the far northwest end of the city, through downtown via the Milwaukee-Dearborn Subway and across the West Side to its southwest end at Forest Park, with a total of 33 stations.",
+    "reference": "The Blue Line is a metro/subway line of the Washington Metro system that has 28 stations that go through Fairfax County, Alexandria and Arlington, Virginia; Washington, D.C.; and Prince George's County, Maryland, United States. The Blue Line goes from Franconia–Springfield to Downtown Largo.",
+    "called": true,
+    "found": false,
+    "f1": 0.3220338983050848,
+    "copied": false
+   }
+  ]
+ }
+}
