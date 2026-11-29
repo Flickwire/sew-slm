@@ -75,12 +75,15 @@ What changes between models is only how they *express* a call, so:
 The whole model runs in the visitor's browser; tool calls go from the browser straight to
 simple.wikipedia.org. No server.
 
-- [ ] `sewslm/export_onnx.py`: Hugging Face export → ONNX with KV cache
+- [x] `sewslm/export_onnx.py`: Hugging Face export → ONNX with KV cache
       (`text-generation-with-past`) plus an 8-bit quantised copy (~15 MB), in the layout
       transformers.js expects (`onnx/model.onnx`, `onnx/model_quantized.onnx`)
-  - Verify ONNX logits against PyTorch; check the quantised model's answers still match
-- [ ] `web/`: React + TypeScript app built with Vite into static HTML/JS/CSS
-  - transformers.js runs the model: WebGPU when available, WASM otherwise
+  - [x] Verify ONNX logits against PyTorch (1.6e-5 on a test checkpoint)
+  - [ ] Check the quantised model's answers against full precision on the trained model
+- [x] `web/`: React + TypeScript app built with Vite into static HTML/JS/CSS
+  - transformers.js runs the model on WebAssembly with 8-bit weights (quantised ops are not
+    reliably supported on WebGPU, and the model is small enough that WASM is fast: ~75 tokens/s
+    in headless Chromium). ONNX Runtime's wasm is served by the site, not a CDN
   - Agent loop ported from `agent.py`: stop at `<|/call|>`, call the tool, append the
     result, continue; same `search`/`read` result formatting as training
   - Tools call the MediaWiki API with `origin=*` (CORS) and identify the client with the
@@ -91,8 +94,10 @@ simple.wikipedia.org. No server.
   - Footer: CC BY-SA 4.0 attribution to Simple English Wikipedia contributors, link to the
     repo and the Hugging Face model, not affiliated with Wikimedia
 - [ ] Model files served from the same GitHub Pages site (no dependency on the Hub repo being
-      public); the 8-bit model by default, full precision optional
-- [ ] GitHub Actions workflow: build `web/` and deploy to GitHub Pages on push to the default
+      public): commit the trained 8-bit model (~14 MB) to `web/public/models/sew-slm/`
+- [x] GitHub Actions workflow: build `web/` and deploy to GitHub Pages on push to the default
       branch (repo owner enables Pages with source "GitHub Actions" once)
-- [ ] End-to-end test in headless Chromium (Playwright): model loads, a question triggers a
-      live Wikipedia lookup, the answer is shown
+- [x] Text clean-up parity tests: TypeScript vs Python on real extracts (14 tests)
+- [x] End-to-end test in headless Chromium (Playwright): model loads, a question triggers a
+      live Wikipedia lookup, the answer is shown (passes with the smoke-test model)
+- [ ] Re-run the end-to-end test with the trained model; screenshots

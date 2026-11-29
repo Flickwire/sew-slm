@@ -3,3 +3,9 @@ checkpoints/
 __pycache__/
 *.pyc
 logs/
+web/node_modules/
+web/dist/
+web/public/ort/
+# smoke-test model; the trained model's files are committed when ready
+web/public/models/
+web/tsconfig.tsbuildinfo

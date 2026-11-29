@@ -14,7 +14,7 @@ dependencies = []          # sew_tools itself needs only the standard library
 [project.optional-dependencies]
 mcp = ["mcp"]
 train = ["torch>=2.2", "tokenizers>=0.15", "numpy", "mwparserfromhell>=0.6"]
-hf = ["transformers>=4.40", "safetensors", "huggingface_hub"]
+hf = ["transformers>=4.40", "safetensors", "huggingface_hub", "optimum-onnx[onnxruntime]", "accelerate"]
 test = ["pytest", "anyio"]
 
 [project.scripts]
